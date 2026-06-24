@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrices - Node.js</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .matrix-container { display: flex; gap: 40px; margin-top: 20px; }
+        .matrix { display: inline-block; }
+        .row { display: flex; margin-bottom: 5px; }
+        input { width: 50px; padding: 5px; text-align: center; margin-right: 5px; }
+        button { margin-top: 20px; padding: 10px 20px; cursor: pointer; display: block; }
+        #resultado { margin-top: 20px; font-weight: bold; }
+        .result-table { border-collapse: collapse; margin-top: 10px; }
+        .result-table td { border: 1px solid black; padding: 10px; text-align: center; min-width: 40px; }
+    </style>
+</head>
+<body>
+    <h2>Operaciones con Matrices (Node.js Backend)</h2>
+    <div>
+        <label>Filas Matriz A: <input type="number" id="filasA" min="1" value="2"></label>
+        <label>Columnas Matriz A: <input type="number" id="colsA" min="1" value="2"></label>
+    </div>
+    <div style="margin-top: 10px;">
+        <label>Filas Matriz B: <input type="number" id="filasB" min="1" value="2"></label>
+        <label>Columnas Matriz B: <input type="number" id="colsB" min="1" value="2"></label>
+    </div>
+    <button onclick="generarMatrices()">Dibujar Matrices</button>
+
+    <div class="matrix-container">
+        <div id="contenedorA" class="matrix"></div>
+        <div id="contenedorB" class="matrix"></div>
+    </div>
+
+    <div id="acciones" style="display:none;">
+        <button onclick="enviarAlServidor('suma')">Sumar Matrices</button>
+        <button onclick="enviarAlServidor('multiplicacion')">Multiplicar Matrices</button>
+    </div>
+
+    <div id="resultado"></div>
+
+    <script>
+        function generarMatrices() {
+            const fA = parseInt(document.getElementById('filasA').value);
+            const cA = parseInt(document.getElementById('colsA').value);
+            const fB = parseInt(document.getElementById('filasB').value);
+            const cB = parseInt(document.getElementById('colsB').value);
+
+            dibujarMatriz('contenedorA', 'A', fA, cA);
+            dibujarMatriz('contenedorB', 'B', fB, cB);
+            document.getElementById('acciones').style.display = 'block';
+            document.getElementById('resultado').innerHTML = '';
+        }
+
+        function dibujarMatriz(idContenedor, nombre, filas, columnas) {
+            const contenedor = document.getElementById(idContenedor);
+            contenedor.innerHTML = `<h3>Matriz ${nombre}</h3>`;
+            for (let i = 0; i < filas; i++) {
+                const filaDiv = document.createElement('div');
+                filaDiv.className = 'row';
+                for (let j = 0; j < columnas; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.id = `${nombre}_${i}_${j}`;
+                    filaDiv.appendChild(input);
+                }
+                contenedor.appendChild(filaDiv);
+            }
+        }
+
+        function obtenerYValidarMatriz(nombre, filas, columnas) {
+            const matriz = [];
+            for (let i = 0; i < filas; i++) {
+                const fila = [];
+                for (let j = 0; j < columnas; j++) {
+                    const val = document.getElementById(`${nombre}_${i}_${j}`).value.trim();
+                    if (val === '' || isNaN(val)) return null;
+                    fila.push(Number(val));
+                }
+                matriz.push(fila);
+            }
+            return matriz;
+        }
+
+        function mostrarResultado(matriz) {
+            let html = '<h3>Resultado:</h3><table class="result-table">';
+            for (let i = 0; i < matriz.length; i++) {
+                html += '<tr>';
+                for (let j = 0; j < matriz[i].length; j++) {
+                    html += `<td>${matriz[i][j]}</td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</table>';
+            document.getElementById('resultado').innerHTML = html;
+        }
+
+        async function enviarAlServidor(operacion) {
+            const fA = parseInt(document.getElementById('filasA').value);
+            const cA = parseInt(document.getElementById('colsA').value);
+            const fB = parseInt(document.getElementById('filasB').value);
+            const cB = parseInt(document.getElementById('colsB').value);
+
+            if (operacion === 'suma' && (fA !== fB || cA !== cB)) {
+                alert('Para sumar, las matrices deben tener las mismas dimensiones.');
+                return;
+            }
+            if (operacion === 'multiplicacion' && cA !== fB) {
+                alert('Para multiplicar, las columnas de A deben igualar las filas de B.');
+                return;
+            }
+
+            const matrizA = obtenerYValidarMatriz('A', fA, cA);
+            const matrizB = obtenerYValidarMatriz('B', fB, cB);
+
+            if (!matrizA || !matrizB) {
+                alert('Por favor, complete todos los campos con valores numéricos.');
+                return;
+            }
+
+            const respuesta = await fetch('/calcular', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ matrizA, matrizB, operacion })
+            });
+
+            const datos = await respuesta.json();
+            if (datos.error) {
+                alert(datos.error);
+            } else {
+                mostrarResultado(datos.resultado);
+            }
+        }
+    </script>
+</body>
+</html>

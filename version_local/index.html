@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrices - Local</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .matrix-container { display: flex; gap: 40px; margin-top: 20px; }
+        .matrix { display: inline-block; }
+        .row { display: flex; margin-bottom: 5px; }
+        input { width: 50px; padding: 5px; text-align: center; margin-right: 5px; }
+        button { margin-top: 20px; padding: 10px 20px; cursor: pointer; display: block; }
+        #resultado { margin-top: 20px; font-weight: bold; }
+        .result-table { border-collapse: collapse; margin-top: 10px; }
+        .result-table td { border: 1px solid black; padding: 10px; text-align: center; min-width: 40px; }
+    </style>
+</head>
+<body>
+    <h2>Operaciones con Matrices (Local)</h2>
+    <div>
+        <label>Filas Matriz A: <input type="number" id="filasA" min="1" value="2"></label>
+        <label>Columnas Matriz A: <input type="number" id="colsA" min="1" value="2"></label>
+    </div>
+    <div style="margin-top: 10px;">
+        <label>Filas Matriz B: <input type="number" id="filasB" min="1" value="2"></label>
+        <label>Columnas Matriz B: <input type="number" id="colsB" min="1" value="2"></label>
+    </div>
+    <button onclick="generarMatrices()">Dibujar Matrices</button>
+
+    <div class="matrix-container">
+        <div id="contenedorA" class="matrix"></div>
+        <div id="contenedorB" class="matrix"></div>
+    </div>
+
+    <div id="acciones" style="display:none;">
+        <button onclick="procesar('suma')">Sumar Matrices</button>
+        <button onclick="procesar('multiplicacion')">Multiplicar Matrices</button>
+    </div>
+
+    <div id="resultado"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
